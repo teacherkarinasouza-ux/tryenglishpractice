@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Present Quiz</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#f4f7fb;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+      color:#333;
+    }
+
+    .quiz-container{
+      background:white;
+      width:100%;
+      max-width:700px;
+      border-radius:18px;
+      padding:30px;
+      box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    }
+
+    .logo{
+      text-align:center;
+      margin-bottom:10px;
+      font-size:28px;
+      font-weight:bold;
+      color:#2563eb;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#666;
+      margin-bottom:25px;
+    }
+
+    .progress-container{
+      width:100%;
+      height:12px;
+      background:#e5e7eb;
+      border-radius:20px;
+      overflow:hidden;
+      margin-bottom:25px;
+    }
+
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background:#2563eb;
+      transition:0.3s;
+    }
+
+    .question-number{
+      font-size:14px;
+      color:#666;
+      margin-bottom:10px;
+    }
+
+    .question{
+      font-size:24px;
+      font-weight:bold;
+      margin-bottom:25px;
+      line-height:1.4;
+    }
+
+    .answers{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .answer-btn{
+      padding:16px;
+      border:none;
+      border-radius:12px;
+      background:#f3f4f6;
+      cursor:pointer;
+      font-size:17px;
+      transition:0.2s;
+      text-align:left;
+    }
+
+    .answer-btn:hover{
+      background:#dbeafe;
+    }
+
+    .correct{
+      background:#22c55e !important;
+      color:white;
+    }
+
+    .incorrect{
+      background:#ef4444 !important;
+      color:white;
+    }
+
+    .feedback{
+      margin-top:20px;
+      font-size:18px;
+      font-weight:bold;
+      min-height:28px;
+    }
+
+    .next-btn, .restart-btn{
+      margin-top:25px;
+      padding:14px 22px;
+      border:none;
+      border-radius:12px;
+      background:#2563eb;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .next-btn:hover,
+    .restart-btn:hover{
+      background:#1d4ed8;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .result-box{
+      text-align:center;
+    }
+
+    .score{
+      font-size:60px;
+      color:#2563eb;
+      margin:20px 0;
+      font-weight:bold;
+    }
+
+    @media(max-width:600px){
+
+      .quiz-container{
+        padding:22px;
+      }
+
+      .question{
+        font-size:20px;
+      }
+
+      .answer-btn{
+        font-size:16px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container">
+
+    <div id="quiz-box">
+
+      <div class="logo">English Quiz</div>
+      <div class="subtitle">Simple Present - Affirmative Sentences</div>
+
+      <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="question-number" id="question-number"></div>
+
+      <div class="question" id="question"></div>
+
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <button class="next-btn hidden" id="next-btn">Next Question</button>
+
+    </div>
+
+    <div class="result-box hidden" id="result-box">
+
+      <h2>Quiz Finished!</h2>
+
+      <div class="score" id="score"></div>
+
+      <p id="final-message"></p>
+
+      <button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+
+    </div>
+
+  </div>
+
+<script>
+
+const quizData = [
+
+  {
+    question: "She _____ coffee every morning.",
+    answers: ["drink", "drinks", "drinking", "drank"],
+    correct: "drinks"
+  },
+
+  {
+    question: "They _____ English at school.",
+    answers: ["study", "studies", "studying", "studied"],
+    correct: "study"
+  },
+
+  {
+    question: "My brother _____ soccer on weekends.",
+    answers: ["play", "plays", "playing", "played"],
+    correct: "plays"
+  },
+
+  {
+    question: "We _____ dinner at 7 PM.",
+    answers: ["eat", "eats", "ate", "eating"],
+    correct: "eat"
+  },
+
+  {
+    question: "Ana _____ to work by bus.",
+    answers: ["go", "goes", "going", "went"],
+    correct: "goes"
+  },
+
+  {
+    question: "I _____ my homework after class.",
+    answers: ["do", "does", "doing", "did"],
+    correct: "do"
+  },
+
+  {
+    question: "He _____ TV at night.",
+    answers: ["watch", "watches", "watching", "watched"],
+    correct: "watches"
+  },
+
+  {
+    question: "The students _____ books every week.",
+    answers: ["read", "reads", "reading", "readed"],
+    correct: "read"
+  }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionElement = document.getElementById("question");
+const answersElement = document.getElementById("answers");
+const feedbackElement = document.getElementById("feedback");
+const nextBtn = document.getElementById("next-btn");
+const progressBar = document.getElementById("progress-bar");
+const questionNumber = document.getElementById("question-number");
+
+function loadQuestion(){
+
+  resetState();
+
+  const currentQuiz = quizData[currentQuestion];
+
+  questionNumber.innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+  questionElement.innerText = currentQuiz.question;
+
+  progressBar.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+
+  currentQuiz.answers.forEach(answer => {
+
+    const button = document.createElement("button");
+
+    button.innerText = answer;
+
+    button.classList.add("answer-btn");
+
+    button.addEventListener("click", () => selectAnswer(button, currentQuiz.correct));
+
+    answersElement.appendChild(button);
+
+  });
+
+}
+
+function resetState(){
+
+  nextBtn.classList.add("hidden");
+
+  feedbackElement.innerText = "";
+
+  answersElement.innerHTML = "";
+
+}
+
+function selectAnswer(button, correctAnswer){
+
+  const buttons = document.querySelectorAll(".answer-btn");
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if(button.innerText === correctAnswer){
+
+    button.classList.add("correct");
+
+    feedbackElement.innerText = "Correct! Great job.";
+
+    feedbackElement.style.color = "#22c55e";
+
+    score++;
+
+  } else {
+
+    button.classList.add("incorrect");
+
+    feedbackElement.innerText = `Incorrect! The correct answer is "${correctAnswer}".`;
+
+    feedbackElement.style.color = "#ef4444";
+
+    buttons.forEach(btn => {
+
+      if(btn.innerText === correctAnswer){
+
+        btn.classList.add("correct");
+
+      }
+
+    });
+
+  }
+
+  nextBtn.classList.remove("hidden");
+
+}
+
+nextBtn.addEventListener("click", () => {
+
+  currentQuestion++;
+
+  if(currentQuestion < quizData.length){
+
+    loadQuestion();
+
+  } else {
+
+    showResults();
+
+  }
+
+});
+
+function showResults(){
+
+  document.getElementById("quiz-box").classList.add("hidden");
+
+  document.getElementById("result-box").classList.remove("hidden");
+
+  progressBar.style.width = "100%";
+
+  const percentage = Math.round((score / quizData.length) * 100);
+
+  document.getElementById("score").innerText = `${percentage}%`;
+
+  let message = "";
+
+  if(percentage === 100){
+
+    message = "Excellent! You mastered the Simple Present.";
+
+  } else if(percentage >= 70){
+
+    message = "Very good! Keep practicing.";
+
+  } else {
+
+    message = "Good effort! Review the Simple Present and try again.";
+
+  }
+
+  document.getElementById("final-message").innerText = message;
+
+}
+
+function restartQuiz(){
+
+  currentQuestion = 0;
+
+  score = 0;
+
+  document.getElementById("quiz-box").classList.remove("hidden");
+
+  document.getElementById("result-box").classList.add("hidden");
+
+  loadQuestion();
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
